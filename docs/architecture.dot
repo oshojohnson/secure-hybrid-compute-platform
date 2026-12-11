@@ -1,0 +1,34 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.52", fontname="DejaVu Sans", labelloc=t, label="Secure Hybrid Cloud Compute Platform", fontsize=20];
+node [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#44729e", fontcolor="#172b45", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.10"];
+edge [color="#64748b", fontcolor="#475569", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+ci [label="GitHub Actions
+OIDC + signed builds"];
+registry [label="Artifact Registry"];
+lb [label="HTTPS gateway
+Client / worker mTLS"];
+api [label="GKE Autopilot
+API + scheduler"];
+sql [label="Cloud SQL
+Authoritative job state"];
+redis [label="Redis
+Queue notifications"];
+secret [label="Secret Manager
+Workload identity"];
+obs [label="Prometheus / Grafana"];
+w1 [label="Ubuntu worker A
+Restricted agent"];
+w2 [label="Ubuntu worker B
+Restricted agent"];
+subgraph cluster_gcp { label="GCP / private VPC"; style="rounded,dashed"; color="#94a3b8"; fontname="DejaVu Sans"; fontsize=11; api; sql; redis; secret; obs; }
+subgraph cluster_workers { label="External compute workers"; style="rounded,dashed"; color="#94a3b8"; fontname="DejaVu Sans"; fontsize=11; w1; w2; }
+ci -> registry [label="publish"];
+registry -> api [label="verified images"];
+lb -> api [label="requests"];
+api -> sql [label="TLS"];
+api -> redis [label="jobs"];
+api -> secret [label="identity"];
+api -> obs [label="telemetry"];
+w1 -> lb [label="outbound mTLS"];
+w2 -> lb [label="outbound mTLS"];
+}
